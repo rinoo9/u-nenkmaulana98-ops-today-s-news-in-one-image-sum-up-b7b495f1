@@ -103,6 +103,14 @@ def draw_lines(draw, lines, x, y, fnt, fill, leading):
     return y
 
 
+def check_assets():
+    """Fail fast if an illustration file is missing."""
+    for name in ("hormuz.png", "bitcoin.png", "gambia.png", "waltz.png"):
+        path = os.path.join(ASSETS, name)
+        if not os.path.isfile(path):
+            raise SystemExit("missing asset: %s" % path)
+
+
 def draw_masthead(d):
     """Title, date and the rule under them."""
     title_f = font(SERIF_BOLD, 58)
@@ -167,6 +175,7 @@ def build_page():
 
 
 def main():
+    check_assets()
     page = build_page()
     out = os.path.join(HERE, "entry.png")
     page.save(out, "PNG", optimize=True)
