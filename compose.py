@@ -30,6 +30,46 @@ SERIF_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 SANS_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
+HERO = {
+    "img": "hormuz.png",
+    "head": "F-16 down near Hormuz; pilot saved by drone boat",
+    "sub": [
+        "Pentagon suspects an Iranian missile; Iran claims friendly fire,",
+        "and its navy says it seized a US unmanned vessel overnight.",
+    ],
+    "src": "US CENTCOM \u00b7 AP \u00b7 Wall Street Journal \u00b7 Fox News \u2014 4\u20135 Dec 2026",
+}
+
+STORIES = [
+    {
+        "img": "bitcoin.png",
+        "head": "Bitcoin crashes to $40,907",
+        "body": ("Worst week in six years as AI encryption fears bite; "
+                 "it steadied near $44,410 by Saturday evening."),
+        "src": "TokenPost \u00b7 TradingView \u2014 5 Dec 2026",
+    },
+    {
+        "img": "gambia.png",
+        "head": "Gambia votes for president",
+        "body": ("Barrow seeks a third term; 1.1m voters, seven candidates, "
+                 "results due Sunday night."),
+        "src": "France 24 \u00b7 Reuters \u2014 5\u20136 Dec 2026",
+    },
+    {
+        "img": "waltz.png",
+        "head": "Waltz to run White House briefings",
+        "body": ("Trump names UN envoy Mike Waltz press secretary "
+                 "from 1 Jan 2027."),
+        "src": "AP \u00b7 Daily Jagran \u00b7 6 Dec 2026",
+    },
+]
+
+STRIP = [
+    "CHESS \u2014 Sindarov leads Gukesh 5.5\u20133.5 after Game 9 draw; Game 10 today",
+    "FUJIAN \u2014 Truck fire in a highway tunnel kills 22 (SCMP \u00b7 5 Dec 2026)",
+]
+FOOT = "FIDE \u00b7 Chess.com \u00b7 Reuters \u00b7 CNN \u00b7 AP"
+
 
 def font(path, size):
     return ImageFont.truetype(path, size)
@@ -63,11 +103,8 @@ def draw_lines(draw, lines, x, y, fnt, fill, leading):
     return y
 
 
-def main():
-    page = Image.new("RGB", (W, H), PAPER)
-    d = ImageDraw.Draw(page)
-
-    # ---- Masthead -------------------------------------------------
+def draw_masthead(d):
+    """Title, date and the rule under them."""
     title_f = font(SERIF_BOLD, 58)
     d.text((W // 2, 8), "WORLD NEWS", font=title_f, fill=INK, anchor="ma")
     date_f = font(SANS_BOLD, 25)
@@ -75,66 +112,62 @@ def main():
            fill=RED, anchor="ma")
     d.line([(16, 104), (W - 16, 104)], fill=RULE, width=3)
 
-    # ---- Hero: F-16 down near the Strait of Hormuz ----------------
-    hero = fit(Image.open(os.path.join(ASSETS, "hormuz.png")), 992, 360)
+
+def draw_hero(page, d):
+    """The big Hormuz photo, headline, two sub lines and source."""
+    hero = fit(Image.open(os.path.join(ASSETS, HERO["img"])), 992, 360)
     page.paste(hero, (16, 114))
     hero_head = font(SANS_BOLD, 29)
-    d.text((16, 482), "F-16 down near Hormuz; pilot saved by drone boat",
-           font=hero_head, fill=INK)
+    d.text((16, 482), HERO["head"], font=hero_head, fill=INK)
     hero_sub = font(SANS, 19)
-    d.text((16, 516),
-           "Pentagon suspects an Iranian missile; Iran claims friendly fire,",
-           font=hero_sub, fill=INK)
-    d.text((16, 538),
-           "and its navy says it seized a US unmanned vessel overnight.",
-           font=hero_sub, fill=INK)
+    for i, line in enumerate(HERO["sub"]):
+        d.text((16, 516 + i * 22), line, font=hero_sub, fill=INK)
     src_f = font(SANS, 15)
-    d.text((16, 562), "US CENTCOM \u00b7 AP \u00b7 Wall Street Journal \u00b7 Fox News \u2014 4\u20135 Dec 2026",
-           font=src_f, fill=GREY)
+    d.text((16, 562), HERO["src"], font=src_f, fill=GREY)
     d.line([(16, 588), (W - 16, 588)], fill=RULE, width=2)
 
-    # ---- Three supporting stories ----------------------------------
-    stories = [
-        ("bitcoin.png", "Bitcoin crashes to $40,907",
-         "Worst week in six years as AI encryption fears bite; "
-         "it steadied near $44,410 by Saturday evening.",
-         "TokenPost \u00b7 TradingView \u2014 5 Dec 2026"),
-        ("gambia.png", "Gambia votes for president",
-         "Barrow seeks a third term; 1.1m voters, seven candidates, "
-         "results due Sunday night.",
-         "France 24 \u00b7 Reuters \u2014 5\u20136 Dec 2026"),
-        ("waltz.png", "Waltz to run White House briefings",
-         "Trump names UN envoy Mike Waltz press secretary "
-         "from 1 Jan 2027.",
-         "AP \u00b7 Daily Jagran \u00b7 6 Dec 2026"),
-    ]
+
+def draw_stories(page, d):
+    """Three columns: photo, wrapped headline, wrapped body, source."""
     col_w, gap, x0, photo_y, photo_h = 320, 16, 16, 600, 176
     head_f = font(SANS_BOLD, 20)
     body_f = font(SANS, 16)
-    for i, (fname, head, body, src) in enumerate(stories):
+    src_f = font(SANS, 15)
+    for i, s in enumerate(STORIES):
         x = x0 + i * (col_w + gap)
-        img = fit(Image.open(os.path.join(ASSETS, fname)), col_w, photo_h)
+        img = fit(Image.open(os.path.join(ASSETS, s["img"])), col_w, photo_h)
         page.paste(img, (x, photo_y))
         y = photo_y + photo_h + 8
-        y = draw_lines(d, wrap(d, head, head_f, col_w), x, y,
+        y = draw_lines(d, wrap(d, s["head"], head_f, col_w), x, y,
                        head_f, INK, 23)
-        y = draw_lines(d, wrap(d, body, body_f, col_w), x, y + 2,
+        y = draw_lines(d, wrap(d, s["body"], body_f, col_w), x, y + 2,
                        body_f, INK, 19)
-        d.text((x, y + 4), src, font=src_f, fill=GREY)
-    d.line([(16, 934), (W - 16, 934)], fill=RULE, width=2)
+        d.text((x, y + 4), s["src"], font=src_f, fill=GREY)
 
-    # ---- Bottom strip: chess + Fujian -------------------------------
+
+def draw_strip(d):
+    """Bottom strip: chess line, Fujian line, source footer."""
     strip_f = font(SANS_BOLD, 19)
-    d.text((16, 944),
-           "CHESS \u2014 Sindarov leads Gukesh 5.5\u20133.5 after Game 9 draw; Game 10 today",
-           font=strip_f, fill=INK)
-    d.text((16, 970),
-           "FUJIAN \u2014 Truck fire in a highway tunnel kills 22 (SCMP \u00b7 5 Dec 2026)",
-           font=strip_f, fill=INK)
+    for i, line in enumerate(STRIP):
+        d.text((16, 944 + i * 26), line, font=strip_f, fill=INK)
     foot_f = font(SANS, 13)
-    d.text((W - 16, 998), "FIDE \u00b7 Chess.com \u00b7 Reuters \u00b7 CNN \u00b7 AP",
-           font=foot_f, fill=GREY, anchor="ra")
+    d.text((W - 16, 998), FOOT, font=foot_f, fill=GREY, anchor="ra")
 
+
+def build_page():
+    """Assemble the front page in reading order, top to bottom."""
+    page = Image.new("RGB", (W, H), PAPER)
+    d = ImageDraw.Draw(page)
+    draw_masthead(d)
+    draw_hero(page, d)
+    draw_stories(page, d)
+    d.line([(16, 934), (W - 16, 934)], fill=RULE, width=2)
+    draw_strip(d)
+    return page
+
+
+def main():
+    page = build_page()
     out = os.path.join(HERE, "entry.png")
     page.save(out, "PNG", optimize=True)
     size = os.path.getsize(out)
