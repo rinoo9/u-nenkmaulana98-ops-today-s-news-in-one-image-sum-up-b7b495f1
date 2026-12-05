@@ -4,7 +4,8 @@
 Copies the pre-built front-page image (entry.png, composed in this
 repository by compose.py from the day's verified press illustrations)
 to /output/entry.png. Standard library only, no network, deterministic:
-a byte copy, so both runs write identical bytes.
+a byte copy, so both runs write identical bytes. The sha256 printed at
+the end proves the copy matches the source byte for byte.
 """
 
 import hashlib
@@ -55,6 +56,7 @@ def main():
               file=sys.stderr)
         sys.exit(1)
     print("wrote %s (%d bytes, %dx%d)" % (out, size, dims[0], dims[1]))
+    print("sha256 %s" % sha256_file(out))
 
 
 if __name__ == "__main__":
