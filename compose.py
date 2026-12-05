@@ -11,6 +11,7 @@ Deterministic: fixed layout, fixed fonts, fixed crops, no timestamps,
 no randomness. Run twice and the bytes are identical.
 """
 
+import hashlib
 import os
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -147,6 +148,9 @@ def main():
         page.save(out, "JPEG", quality=75, optimize=True)
         size = os.path.getsize(out)
         print("still over 1 MiB; saved JPEG q75 (%d bytes)" % size)
+    digest = hashlib.sha256(open(out, "rb").read()).hexdigest()
+    # Verification only: the digest is printed, the file bytes are untouched.
+    print("entry sha256 %s" % digest)
 
 
 if __name__ == "__main__":
