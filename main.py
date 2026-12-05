@@ -35,11 +35,11 @@ def png_size(path):
     return (w, h)
 
 
-def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "entry.png")
-    out = os.path.join("/output", "entry.png")
-    os.makedirs("/output", exist_ok=True)
+def validate(src):
+    """Refuse anything over the size limit or not 1024x1024.
+
+    Returns (size, dims) for a good source, exits otherwise.
+    """
     size = os.path.getsize(src)
     if size > MAX_BYTES:
         print("entry.png is %d bytes, over the 1 MiB limit" % size,
@@ -50,6 +50,15 @@ def main():
         print("entry.png is %s, expected 1024x1024" % (dims,),
               file=sys.stderr)
         sys.exit(1)
+    return size, dims
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
+    out = os.path.join("/output", "entry.png")
+    os.makedirs("/output", exist_ok=True)
+    size, dims = validate(src)
     shutil.copyfile(src, out)
     if sha256_file(src) != sha256_file(out):
         print("copy mismatch: /output/entry.png differs from entry.png",
