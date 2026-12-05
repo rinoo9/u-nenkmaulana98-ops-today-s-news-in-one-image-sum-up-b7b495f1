@@ -59,6 +59,7 @@ def main():
     out = os.path.join("/output", "entry.png")
     os.makedirs("/output", exist_ok=True)
     size, dims = validate(src)
+    print("source sha256 %s" % sha256_file(src))
     shutil.copyfile(src, out)
     if sha256_file(src) != sha256_file(out):
         print("copy mismatch: /output/entry.png differs from entry.png",
